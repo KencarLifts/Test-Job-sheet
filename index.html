@@ -109,6 +109,11 @@
 <div class="g"><div><label>Amount Received</label><input id="rec"></div>
 <div><label>Payment received by</label>
 <select id="rp"><option value="-1">None</option><option value="0">Cash</option><option value="1">Cheque</option><option value="2">Invoice</option></select></div></div>
+<h2>Site photos</h2>
+<div id="phs" class="phg"></div>
+<input id="phf" type="file" accept="image/*" multiple hidden>
+<button class="s" id="pha" type="button">+ Add photos</button>
+<p class="m" id="phm"></p>
 <div class="nav"><button class="s" id="sv1" type="button">Save</button><button id="n1" type="button">Next: signatures →</button></div>
 </div>
 
@@ -130,6 +135,7 @@
 
 <div id="s3" class="st box">
 <canvas id="pv" width="1240" height="1754"></canvas>
+<div id="pvx"></div>
 <button id="dl" type="button">Download PDF</button>
 <p class="m" id="msg"></p>
 <div class="nav"><button class="s" id="b3" type="button">← Edit</button><button class="s" id="bl" type="button">All documents</button></div>
