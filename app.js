@@ -204,7 +204,7 @@ $('dl').onclick=()=>pdf({...collect(),no:$('num').value});
 const SF={brand:'st_brand',sub:'st_sub',name:'st_name',addr:'st_addr',tel:'st_tel',mob:'st_mob',email:'st_email',web:'st_web',vatno:'st_vatno',vat:'st_vat',next:'st_next',suf:'st_suf',subjects:'st_subjects'};
 async function loadSettings(){const{data}=await sb.from('app_settings').select('*').eq('id',1).single();if(data)S={...DS,...(data.data||{}),next:data.next_no,suf:data.suffix};setTitle()}
 function setTitle(){const t=(S.name?S.name+' - ':'')+'Job Sheets';$('ttl').textContent=t;document.title=t}
-async function fillSet(){await loadSettings();const a=isAdmin();for(const k in SF){$(SF[k]).value=S[k];$(SF[k]).disabled=!a}$('lgp').src=S.logo||DEFAULT_LOGO;$('lgf').disabled=$('lgb').disabled=$('lgr').disabled=!a;$('ssv').style.display=a?'block':'none';$('sm').textContent=a?'':'Only administrators can change settings.';if(a)loadUsers()}
+async function fillSet(){await loadSettings();const a=isAdmin();for(const k in SF){$(SF[k]).value=S[k];$(SF[k]).disabled=!a}$('lgp').src=S.logo||DEFAULT_LOGO;$('lgf').disabled=$('lgb').disabled=$('lgr').disabled=!a;$('ssv').style.display=a?'block':'none';$('sio').style.display=a?'flex':'none';$('sm').textContent=a?'':'Only administrators can change settings.';if(a)loadUsers()}
 $('ssv').onclick=async()=>{const n={};for(const k in SF)n[k]=V(SF[k]);const{next,suf,...rest}=n;rest.logo=S.logo||'';
  const{error}=await sb.from('app_settings').update({data:rest,next_no:parseInt(next)||1,suffix:suf}).eq('id',1);
  $('sm').textContent=error?error.message:'Settings saved.';if(!error){S={...DS,...rest,next:parseInt(next)||1,suf};setTitle()}};
@@ -217,6 +217,17 @@ async function loadUsers(){const{data,error}=await sb.from('profiles').select('i
  $('ul').innerHTML=data.map(u=>'<div class="ul" data-u="'+u.id+'"><span><input data-f="full_name" placeholder="Full name" value="'+esc(u.full_name||'')+'"><small>'+esc(u.email)+'</small></span><select data-f="role"><option'+(u.role=='technician'?' selected':'')+'>technician</option><option'+(u.role=='admin'?' selected':'')+'>admin</option></select><label class="ck" style="margin:0"><input type="checkbox" data-f="approved"'+(u.approved?' checked':'')+(u.id==me.id?' disabled':'')+'>OK</label></div>').join('')}
 $('ul').onchange=async e=>{const r=e.target.closest('[data-u]');if(!r)return;const f=e.target.dataset.f;
  const v=f=='approved'?e.target.checked:e.target.value;const{error}=await sb.from('profiles').update({[f]:v}).eq('id',r.dataset.u);if(error){alert(error.message);loadUsers()}};
+
+/* ---------- settings export / import ---------- */
+$('sx').onclick=()=>{const s={};for(const k in SF)s[k]=V(SF[k]);s.logo=S.logo||'';
+ out('jobsheets-settings.json',JSON.stringify({app:'jobsheets-settings',v:1,settings:s},null,1),'application/json').catch(()=>{})};
+$('si').onclick=()=>$('sif').click();
+$('sif').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text()),v=j&&j.settings;if(!v||typeof v!=='object')throw new Error('This is not a settings file');
+  if(!confirm('Replace ALL current settings (company data, logo, numbering and subject presets) with the ones from this file and save them?'))return;
+  for(const k in SF)if(v[k]!==undefined)$(SF[k]).value=v[k];
+  S.logo=typeof v.logo==='string'?v.logo:'';$('lgp').src=S.logo||DEFAULT_LOGO;$('ssv').click()}
+ catch(x){alert('Import failed: '+(x.message||x))}};
 
 /* ---------- export / import ---------- */
 async function out(name,data,mime){
